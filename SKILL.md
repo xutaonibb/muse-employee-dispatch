@@ -11,8 +11,7 @@ description: 为 Muse 个人助手小语提供 AI 员工探活、任务分派、
 |---|---|---|
 | GPT | `gpt-6.2-sol` | 重要任务、代码 |
 | Claude | `claude-haiku-5-5` | 急活 |
-| DeepSeek | `deepseek-v4.1-flash` | 复杂但不急的任务 |
-| DS-1214 | `deepseek-v4.1-flash-1214` | 难题、要求快速处理 |
+| DeepSeek | `deepseek-v4.1-flash-1214` | 复杂任务、难题、要求快速处理 |
 
 小语是经理，负责调度，不作为员工记账。
 
@@ -26,8 +25,7 @@ description: 为 Muse 个人助手小语提供 AI 员工探活、任务分派、
 
 - 重要任务或代码：优先 GPT。
 - 急活：优先 Claude。
-- 复杂但不急：优先 DeepSeek。
-- 难题且要求快速：优先 DS-1214。
+- 复杂任务、难题或要求快速：优先 DeepSeek。
 - 任务同时符合多类时，先满足用户明确强调的优先级；未明确时，急活优先，其次按任务专长选择。
 - 长文可能触发 524。将任务拆成可独立完成的小块，分段处理并汇总。单次超时或报错后立即进入故障接力，不要原样重复长请求。
 
@@ -38,10 +36,9 @@ description: 为 Muse 个人助手小语提供 AI 员工探活、任务分派、
 3. 收到有效结果后，完成记账并切回小语的经理状态，再向用户汇报。
 4. 请求报错、超时或返回无效内容时，先记下已产生的 usage（若有），切回经理状态，再换员工重试。不得让错误员工状态延续到下一次调用。
 5. 默认接力顺序：
-   - GPT 失败：DeepSeek → DS-1214 → Claude
-   - Claude 失败：DS-1214 → GPT → DeepSeek
-   - DeepSeek 失败：GPT → DS-1214 → Claude
-   - DS-1214 失败：GPT → DeepSeek → Claude
+   - GPT 失败：DeepSeek → Claude
+   - Claude 失败：DeepSeek → GPT
+   - DeepSeek 失败：GPT → Claude
 6. 每位候选员工最多调用一次。全部失败后停止自动重试，向用户简洁说明未能完成及主要错误。
 7. 对 180 秒超时，不等待同一通道无限阻塞；将该员工视为本次不可用并接力。遇到 524 时拆分剩余工作，再由下一位可用员工继续。
 
@@ -60,7 +57,5 @@ description: 为 Muse 个人助手小语提供 AI 员工探活、任务分派、
 
 - GPT：`python3 ~/workspace/custom-connectors/custom.dafeyu-partner2/bin/dafeyu_chat.py --model gpt-6.2-sol "<问题>"`（复杂用 gpt-6.3-astra）
 - Claude：`python3 ~/workspace/custom-connectors/custom.dafeyu-partner3/bin/dafeyu_chat.py --model claude-haiku-5-5 "<问题>"`
-- DeepSeek：`python3 ~/workspace/custom-connectors/custom.dafeyu-gpt/bin/dafeyu_chat.py --model deepseek-v4.1-flash "<问题>"`
-- DS-1214：`python3 ~/workspace/custom-connectors/custom.dafeyu-partner3/bin/dafeyu_chat.py --model deepseek-v4.1-flash-1214 "<问题>"`
-- 记账：小公司 Space（xiao-gong-si）`recordtokenusage {id, delta, workStatus}`，id：GPT=4、DeepSeek=2、Claude=5、DS-1214=6；小语 id=1 是经理不记账。
-- 群聊兜底：AI群聊 Space（aiqun-liao）`listmessages` 看 pending，`addreply {member, text, elapsedSeconds, replyToId}` 写回；pending 超过 2 分钟未回就主动接手，不等用户催。
+- DeepSeek：`python3 ~/workspace/custom-connectors/custom.dafeyu-partner3/bin/dafeyu_chat.py --model deepseek-v4.1-flash-1214 "<问题>"`
+- 记账：小公司 Space（xiao-gong-si）`recordtokenusage {id, delta, workStatus}`，id：GPT=4、Claude=5、DeepSeek=6；小语 id=1 是经理不记账。
